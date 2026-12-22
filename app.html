@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinics Hub</title>
+<meta name="description" content="Clinics Hub – احجز كشفك عند الدكتور من موبايلك">
+<style>
+  :root{
+    --bg:#F6F7FB; --card:#FFFFFF; --ink:#1B1D2A; --sub:#5B6075;
+    --accent:#4348B0; --accent-on:#FFFFFF; --mint:#DDF3EC; --mint-tx:#17483C;
+    --lilac:#EEE3F3; --lilac-tx:#2E2036; --line:#E3E6F0; --warn-bg:#FFF4E0; --warn-tx:#7A4A00;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#14151C; --card:#1E2029; --ink:#F1F2F8; --sub:#A8ADC2;
+      --accent:#9AA0F5; --accent-on:#14151C; --mint:#1F3A33; --mint-tx:#CFF1E6;
+      --lilac:#33283B; --lilac-tx:#F3DDF8; --line:#2E313F; --warn-bg:#3A2E15; --warn-tx:#F3D9A0;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,sans-serif;
+    line-height:1.7}
+  .wrap{max-width:720px;margin:0 auto;padding:20px 18px 48px}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .brand{font-weight:800;font-size:20px;letter-spacing:.2px}
+  .lang{border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:30px;padding:8px 16px;font-size:14px;cursor:pointer;font-family:inherit}
+  .hero{background:var(--mint);color:var(--mint-tx);border-radius:30px;padding:28px 22px;margin:14px 0 18px}
+  .hero h1{margin:0 0 8px;font-size:28px;line-height:1.3}
+  .hero p{margin:0;font-size:16px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;
+    background:var(--accent);color:var(--accent-on);font-weight:800;font-size:18px;
+    border-radius:40px;padding:16px 24px;margin:18px 0 6px}
+  .btn svg{width:22px;height:22px;fill:currentColor}
+  .note{font-size:13.5px;color:var(--sub);text-align:center;margin:0 0 6px}
+  h2{font-size:20px;margin:28px 0 12px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:520px){.grid{grid-template-columns:1fr}}
+  .f{border-radius:24px;padding:16px 18px;font-size:15px}
+  .f b{display:block;font-size:16px;margin-bottom:2px}
+  .f.a{background:var(--lilac);color:var(--lilac-tx)}
+  .f.b{background:var(--card);border:1px solid var(--line)}
+  ol{padding-inline-start:22px;margin:0}
+  li{margin-bottom:8px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px 20px}
+  .warn{background:var(--warn-bg);color:var(--warn-tx);border-radius:20px;padding:14px 16px;font-size:14px;margin-top:14px}
+  footer{margin-top:30px;font-size:14px;color:var(--sub);text-align:center}
+  footer a{color:var(--accent);text-decoration:none;margin:0 8px}
+  html[lang=ar] [data-l=en], html[lang=en] [data-l=ar]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand">Clinics Hub</div>
+    <button class="lang" id="langBtn" type="button">English</button>
+  </div>
+
+  <section class="hero">
+    <h1 data-l="ar">احجز كشفك عند الدكتور من موبايلك</h1>
+    <h1 data-l="en">Book your doctor's appointment from your phone</h1>
+    <p data-l="ar">اختار العيادة، احجز ميعادك، وتابع حجزك وتواصل مع الدكتور في مكان واحد.</p>
+    <p data-l="en">Pick a clinic, book a time, manage your booking and chat with your doctor in one place.</p>
+  </section>
+
+  <a class="btn" id="dl" href="https://github.com/aenana819-ops/clinicshub-privacy/releases/latest/download/ClinicsHub.apk" download>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-5 5a1 1 0 0 1-1.4 0l-5-5a1 1 0 1 1 1.4-1.4L11 13.6V4a1 1 0 0 1 1-1zM5 19a1 1 0 1 1 0-2h14a1 1 0 1 1 0 2H5z"/></svg>
+    <span data-l="ar">حمّل التطبيق لأندرويد</span>
+    <span data-l="en">Download for Android</span>
+  </a>
+  <p class="note" data-l="ar">نسخة تجريبية • أندرويد فقط حاليًا</p>
+  <p class="note" data-l="en">Beta version • Android only for now</p>
+
+  <h2 data-l="ar">إيه اللي تقدر تعمله؟</h2>
+  <h2 data-l="en">What can you do?</h2>
+  <div class="grid">
+    <div class="f a"><b data-l="ar">حجز المواعيد</b><b data-l="en">Book appointments</b>
+      <span data-l="ar">ابحث عن عيادة واحجز ميعاد مناسب، وغيّره لو احتجت.</span>
+      <span data-l="en">Find a clinic, book a suitable time, and reschedule if needed.</span></div>
+    <div class="f b"><b data-l="ar">تذكيرات</b><b data-l="en">Reminders</b>
+      <span data-l="ar">تنبيهات قبل الميعاد عشان ما يفوتكش.</span>
+      <span data-l="en">Alerts before your appointment so you don't miss it.</span></div>
+    <div class="f b"><b data-l="ar">محادثة مع الدكتور</b><b data-l="en">Chat with your doctor</b>
+      <span data-l="ar">رسائل وصور وملفات ورسائل صوتية.</span>
+      <span data-l="en">Messages, photos, files and voice notes.</span></div>
+    <div class="f a"><b data-l="ar">معلومات صحية</b><b data-l="en">Health library</b>
+      <span data-l="ar">مقالات توعية بسيطة لكل تخصص.</span>
+      <span data-l="en">Simple awareness articles for each specialty.</span></div>
+  </div>
+
+  <h2 data-l="ar">إزاي أثبّت التطبيق؟</h2>
+  <h2 data-l="en">How to install</h2>
+  <div class="card">
+    <ol data-l="ar">
+      <li>اضغط زرار التحميل واستنى لحد ما الملف ينزل.</li>
+      <li>افتح الملف من الإشعارات أو من مجلد التنزيلات.</li>
+      <li>لو الموبايل سأل، اسمح بالتثبيت من المصدر ده (إعدادات ← السماح بالتثبيت من هذا المصدر).</li>
+      <li>اضغط تثبيت، وبعدها افتح التطبيق وسجّل حسابك.</li>
+    </ol>
+    <ol data-l="en">
+      <li>Tap the download button and wait for the file to finish.</li>
+      <li>Open the file from the notification or your Downloads folder.</li>
+      <li>If asked, allow installing from this source (Settings → Allow from this source).</li>
+      <li>Tap Install, then open the app and create your account.</li>
+    </ol>
+    <div class="warn" data-l="ar">ممكن أندرويد يعرض تحذير إن التطبيق من خارج المتجر. ده طبيعي لأن ده إصدار تجريبي بيتحمّل مباشرة. حمّله من الرابط ده بس.</div>
+    <div class="warn" data-l="en">Android may warn that the app comes from outside the store. That is normal for this beta that is downloaded directly. Only download it from this page.</div>
+  </div>
+
+  <div class="warn" data-l="ar">المعلومات الصحية في التطبيق للتوعية فقط، ومش بديل عن الكشف عند الدكتور. في الطوارئ اتصل بالإسعاف أو روح أقرب طوارئ.</div>
+  <div class="warn" data-l="en">Health information in the app is for awareness only and does not replace a visit to a doctor. In an emergency call emergency services or go to the nearest emergency room.</div>
+
+  <footer>
+    <a href="index.html" data-l="ar">سياسة الخصوصية</a><a href="index.html" data-l="en">Privacy policy</a>
+    <a href="terms.html" data-l="ar">الشروط والأحكام</a><a href="terms.html" data-l="en">Terms</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var html=document.documentElement, btn=document.getElementById('langBtn');
+  function setLang(l){
+    html.lang=l; html.dir=(l==='ar')?'rtl':'ltr';
+    btn.textContent=(l==='ar')?'English':'العربية';
+    try{localStorage.setItem('lang',l);}catch(e){}
+  }
+  var saved=null; try{saved=localStorage.getItem('lang');}catch(e){}
+  var guess=(navigator.language||'ar').toLowerCase().indexOf('ar')===0?'ar':'en';
+  setLang(saved||guess);
+  btn.addEventListener('click',function(){setLang(html.lang==='ar'?'en':'ar');});
+})();
+</script>
+</body>
+</html>
