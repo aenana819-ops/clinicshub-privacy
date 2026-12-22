@@ -236,6 +236,8 @@ $('csave').onclick = async () => {
     } else data[k] = raw;
   }
   if (!/^[0-2]\d:[0-5]\d - [0-2]\d:[0-5]\d$/.test(cInputs.hours.value.trim())) return say('الساعات بالشكل: 10:00 - 18:00', false);
+  // الرقم بيدخل في أرقام المحادثات والمواعيد، فممنوع فيه _ أو /
+  if (!exists && /[_\/]/.test($('cid').value.trim())) return say('رقم العيادة ماينفعش يكون فيه _ أو /', false);
   try {
     const id = exists ? editingClinic.id : ($('cid').value.trim() || doc(collection(db, 'clinics')).id);
     await setDoc(doc(db, 'clinics', id), data, { merge: true });
@@ -304,7 +306,7 @@ $('asave').onclick = async () => {
   const data = { hidden: $('ahid').checked };
   AF.forEach(([k]) => { const v = aInputs[k].value.trim(); if (v) data[k] = v; });
   if (!data.spec || !(data.titleEn || data.titleAr)) return say('التخصص والعنوان مطلوبين', false);
-  try { await setDoc(doc(db, 'articles', id), data, { merge: true }); say('اتحفظ المقال'); $('aform').hidden = true; loadArticles(); }
+  try { await setDoc(doc(db, 'articles', id), data); say('اتحفظ المقال'); $('aform').hidden = true; loadArticles(); }
   catch (e) { fail(e); }
 };
 $('adel').onclick = async () => {
