@@ -107,12 +107,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// 1) انسخ القيم دي من Firebase Console ← Project settings ← Your apps ← (Web app) ← Config
+// إعدادات مشروع Clinics Hub (معرّفات عامة، الحماية من قواعد Firestore)
 const firebaseConfig = {
-  apiKey: "PUT_API_KEY",
-  authDomain: "PUT_PROJECT_ID.firebaseapp.com",
-  projectId: "PUT_PROJECT_ID",
-  appId: "PUT_APP_ID"
+  apiKey: "AIzaSyDqDE5tPJpj_JJWcHZsyPHg6qxnaslHsx8",
+  authDomain: "clinics-hub-841f1.firebaseapp.com",
+  projectId: "clinics-hub-841f1",
+  appId: "1:53836749631:web:04979de2cca34edae6d18a"
 };
 
 const app = initializeApp(firebaseConfig);
