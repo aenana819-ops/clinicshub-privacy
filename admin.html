@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinics Hub · لوحة الأدمن</title>
+<style>
+  :root{--bg:#f4f3fb;--card:#fff;--ink:#16171c;--mu:#5c606b;--ac:#6366c8;--line:#e3e3ee;--red:#b3261e}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink)}
+  header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+  h1{font-size:18px;margin:0}
+  main{max-width:980px;margin:0 auto;padding:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+  label{display:block;font-size:13px;color:var(--mu);margin:10px 0 4px}
+  input,textarea,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff;color:var(--ink)}
+  textarea{min-height:70px;resize:vertical}
+  button{font:inherit;border:0;border-radius:999px;padding:10px 20px;cursor:pointer;background:var(--ac);color:#fff;font-weight:700}
+  button.sec{background:#e9e9f3;color:var(--ink)}
+  button.del{background:var(--red)}
+  .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+  .tabs button{background:#e9e9f3;color:var(--ink)}
+  .tabs button.on{background:var(--ac);color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 14px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--line)}
+  tr.row{cursor:pointer}
+  tr.row:hover{background:#f6f6fc}
+  .msg{padding:10px 14px;border-radius:12px;margin:10px 0;font-size:14px}
+  .ok{background:#dff3e8;color:#14663a}
+  .err{background:#fde7e5;color:var(--red)}
+  .note{color:var(--mu);font-size:13px;line-height:1.7}
+  .actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>Clinics Hub · لوحة الأدمن</h1>
+  <div><span id="who" class="note"></span> <button id="out" class="sec" hidden>خروج</button></div>
+</header>
+
+<main id="login" class="card" style="max-width:420px;margin-top:40px">
+  <h2 style="margin-top:0">تسجيل دخول الأدمن</h2>
+  <label for="em">الإيميل</label><input id="em" type="email" autocomplete="username" dir="ltr">
+  <label for="pw">كلمة المرور</label><input id="pw" type="password" autocomplete="current-password" dir="ltr">
+  <div class="actions"><button id="go">دخول</button></div>
+  <div id="lerr" class="msg err" hidden></div>
+  <p class="note">الحساب لازم يكون مضاف في Firebase Authentication، وليه مستند في مجموعة <b>admins</b> (برقم الـUID). من غيره القواعد هترفض أي تعديل.</p>
+</main>
+
+<main id="app" hidden>
+  <div class="tabs">
+    <button data-t="clinics" class="on">العيادات</button>
+    <button data-t="staff">حسابات الدكاترة</button>
+    <button data-t="articles">المقالات</button>
+  </div>
+  <div id="status"></div>
+
+  <section id="t-clinics">
+    <div class="card">
+      <div class="grid">
+        <div><label for="q">بحث</label><input id="q" placeholder="اسم العيادة أو الدكتور"></div>
+      </div>
+      <div style="overflow:auto"><table><thead><tr><th>الرقم</th><th>العيادة</th><th>الدكتور</th><th>التخصص</th><th>السعر</th></tr></thead><tbody id="clist"></tbody></table></div>
+      <div class="actions"><button id="cnew">+ عيادة جديدة</button><button id="creload" class="sec">تحديث القايمة</button></div>
+    </div>
+    <div class="card" id="cform" hidden>
+      <h3 id="ctitle" style="margin-top:0"></h3>
+      <label for="cid">رقم العيادة (ID)</label><input id="cid" dir="ltr" placeholder="يتساب فاضي لرقم تلقائي">
+      <div class="grid" id="cfields"></div>
+      <p class="note">الحقل الفاضي بيتمسح من العيادة. الصورة والتقييم والإجازات بتتعدّل من التطبيق ومش بتتلمس هنا.</p>
+      <div class="actions"><button id="csave">حفظ</button><button id="cdel" class="del" hidden>مسح العيادة</button><button id="ccancel" class="sec">إلغاء</button></div>
+    </div>
+  </section>
+
+  <section id="t-staff" hidden>
+    <div class="card">
+      <h3 style="margin-top:0">ربط حساب دكتور بعيادة</h3>
+      <p class="note">الدكتور يسجّل حساب عادي من التطبيق، وبعدين تاخد الـUID بتاعه من Firebase Authentication وتربطه هنا برقم عيادته. بعدها يظهر عنده شاشة الدكتور.</p>
+      <div class="grid">
+        <div><label for="suid">UID الدكتور</label><input id="suid" dir="ltr"></div>
+        <div><label for="sclinic">رقم العيادة (clinicId)</label><input id="sclinic" dir="ltr"></div>
+      </div>
+      <div class="actions"><button id="ssave">ربط</button><button id="sdel" class="del">فك الربط (مسح)</button></div>
+      <p class="note">القواعد بتمنع الأدمن من قراءة قايمة الدكاترة، فمفيش جدول هنا: الربط والفك بالـUID بس.</p>
+    </div>
+  </section>
+
+  <section id="t-articles" hidden>
+    <div class="card">
+      <div style="overflow:auto"><table><thead><tr><th>الرقم</th><th>التخصص</th><th>العنوان</th><th>الحالة</th></tr></thead><tbody id="alist"></tbody></table></div>
+      <div class="actions"><button id="anew">+ مقال جديد</button><button id="areload" class="sec">تحديث</button></div>
+    </div>
+    <div class="card" id="aform" hidden>
+      <h3 id="atitle" style="margin-top:0"></h3>
+      <label for="aid">رقم المقال (ID)</label><input id="aid" dir="ltr">
+      <div class="grid" id="afields"></div>
+      <label><input id="ahid" type="checkbox" style="width:auto"> مخفي (hidden)</label>
+      <div class="actions"><button id="asave">حفظ</button><button id="adel" class="del" hidden>مسح</button><button id="acancel" class="sec">إلغاء</button></div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc, deleteField } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+// 1) انسخ القيم دي من Firebase Console ← Project settings ← Your apps ← (Web app) ← Config
+const firebaseConfig = {
+  apiKey: "PUT_API_KEY",
+  authDomain: "PUT_PROJECT_ID.firebaseapp.com",
+  projectId: "PUT_PROJECT_ID",
+  appId: "PUT_APP_ID"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+
+function say(text, ok = true) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + (ok ? 'ok' : 'err');
+  d.textContent = text;
+  const s = $('status'); s.replaceChildren(d);
+  setTimeout(() => { if (s.firstChild === d) s.replaceChildren(); }, 6000);
+}
+function fail(e) {
+  const code = (e && e.code) || '';
+  say(code.includes('permission-denied')
+    ? 'مرفوض: الحساب ده مش أدمن (محتاج مستند في admins) أو القواعد منعت العملية.'
+    : 'حصل خطأ: ' + (e && e.message ? e.message : e), false);
+}
+
+// ---------- دخول ----------
+$('go').onclick = async () => {
+  $('lerr').hidden = true;
+  try { await signInWithEmailAndPassword(auth, $('em').value.trim(), $('pw').value); }
+  catch (e) { $('lerr').textContent = 'تعذّر الدخول: ' + (e.code || e.message); $('lerr').hidden = false; }
+};
+$('out').onclick = () => signOut(auth);
+onAuthStateChanged(auth, (u) => {
+  $('login').hidden = !!u; $('app').hidden = !u; $('out').hidden = !u;
+  $('who').textContent = u ? u.email : '';
+  if (u) { loadClinics(); loadArticles(); }
+});
+
+// ---------- تبويبات ----------
+document.querySelectorAll('.tabs button').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b));
+  ['clinics', 'staff', 'articles'].forEach((t) => $('t-' + t).hidden = t !== b.dataset.t);
+});
+
+function field(parent, key, label, area) {
+  const w = document.createElement('div');
+  const l = document.createElement('label'); l.textContent = label; l.htmlFor = 'f_' + key;
+  const i = document.createElement(area ? 'textarea' : 'input'); i.id = 'f_' + key;
+  w.append(l, i); parent.append(w);
+  return i;
+}
+
+// ---------- العيادات ----------
+const CF = [
+  ['name', 'اسم العيادة (EN)'], ['nameAr', 'اسم العيادة (AR)'],
+  ['doctor', 'الدكتور (EN)'], ['doctorAr', 'الدكتور (AR)'],
+  ['specialty', 'التخصص (EN)'], ['specialtyAr', 'التخصص (AR)'],
+  ['address', 'العنوان (EN)'], ['addressAr', 'العنوان (AR)'],
+  ['mapUrl', 'رابط الخريطة'], ['lat', 'خط العرض lat', 'num'], ['lng', 'خط الطول lng', 'num'],
+  ['price', 'سعر الكشف', 'num'], ['hours', 'الساعات (مثال: 10:00 - 18:00)'],
+  ['days', 'أيام الشغل: أرقام 1-7 بفاصلة (1 اتنين ... 7 أحد)', 'days'],
+  ['slotMinutes', 'مدة الكشف بالدقايق', 'int'], ['years', 'سنين الخبرة', 'int'],
+  ['languages', 'اللغات'], ['bio', 'نبذة', 'area'], ['degrees', 'المؤهلات', 'area'],
+  ['services', 'الخدمات (بفاصلة)', 'area'], ['insurance', 'شركات التأمين (بفاصلة)', 'area'],
+];
+const REQUIRED = ['name', 'specialty', 'price', 'hours', 'days'];
+const cInputs = {};
+CF.forEach(([k, l, t]) => { cInputs[k] = field($('cfields'), k, l, t === 'area'); });
+let clinics = [];
+let editingClinic = null;
+
+async function loadClinics() {
+  try {
+    const snap = await getDocs(collection(db, 'clinics'));
+    clinics = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    renderClinics();
+  } catch (e) { fail(e); }
+}
+function renderClinics() {
+  const q = $('q').value.trim().toLowerCase();
+  const body = $('clist'); body.replaceChildren();
+  clinics.filter((c) => !q || JSON.stringify([c.name, c.nameAr, c.doctor, c.doctorAr, c.specialty]).toLowerCase().includes(q))
+    .forEach((c) => {
+      const tr = document.createElement('tr'); tr.className = 'row';
+      [c.id, c.nameAr || c.name, c.doctorAr || c.doctor, c.specialtyAr || c.specialty, c.price].forEach((v) => {
+        const td = document.createElement('td'); td.textContent = v ?? ''; tr.append(td);
+      });
+      tr.onclick = () => openClinic(c);
+      body.append(tr);
+    });
+}
+$('q').oninput = renderClinics;
+$('creload').onclick = loadClinics;
+$('cnew').onclick = () => openClinic(null);
+$('ccancel').onclick = () => { $('cform').hidden = true; };
+
+function openClinic(c) {
+  editingClinic = c;
+  $('cform').hidden = false;
+  $('ctitle').textContent = c ? 'تعديل عيادة' : 'عيادة جديدة';
+  $('cid').value = c ? c.id : ''; $('cid').disabled = !!c;
+  $('cdel').hidden = !c;
+  CF.forEach(([k, , t]) => {
+    let v = c ? c[k] : '';
+    if (Array.isArray(v)) v = v.join(',');
+    cInputs[k].value = v ?? '';
+  });
+  $('cform').scrollIntoView({ behavior: 'smooth' });
+}
+$('csave').onclick = async () => {
+  const data = {}; const exists = !!editingClinic;
+  for (const [k, l, t] of CF) {
+    const raw = cInputs[k].value.trim();
+    if (!raw) {
+      if (REQUIRED.includes(k)) return say('الحقل ده مطلوب: ' + l, false);
+      if (exists) data[k] = deleteField();
+      continue;
+    }
+    if (t === 'num') { const n = Number(raw); if (Number.isNaN(n)) return say('رقم غير صالح: ' + l, false); data[k] = n; }
+    else if (t === 'int') { const n = parseInt(raw, 10); if (Number.isNaN(n)) return say('رقم غير صالح: ' + l, false); data[k] = n; }
+    else if (t === 'days') {
+      const a = [...new Set(raw.split(/[,،\s]+/).map(Number).filter((n) => n >= 1 && n <= 7))];
+      if (!a.length) return say('أيام الشغل لازم أرقام من 1 لـ 7', false);
+      data[k] = a;
+    } else data[k] = raw;
+  }
+  if (!/^[0-2]\d:[0-5]\d - [0-2]\d:[0-5]\d$/.test(cInputs.hours.value.trim())) return say('الساعات بالشكل: 10:00 - 18:00', false);
+  try {
+    const id = exists ? editingClinic.id : ($('cid').value.trim() || doc(collection(db, 'clinics')).id);
+    await setDoc(doc(db, 'clinics', id), data, { merge: true });
+    say('اتحفظت العيادة'); $('cform').hidden = true; loadClinics();
+  } catch (e) { fail(e); }
+};
+$('cdel').onclick = async () => {
+  if (!editingClinic || !confirm('مسح العيادة نهائيًا؟ الحجوزات القديمة هتفضل في قاعدة البيانات.')) return;
+  try { await deleteDoc(doc(db, 'clinics', editingClinic.id)); say('اتمسحت'); $('cform').hidden = true; loadClinics(); }
+  catch (e) { fail(e); }
+};
+
+// ---------- حسابات الدكاترة ----------
+$('ssave').onclick = async () => {
+  const uid = $('suid').value.trim(), cid = $('sclinic').value.trim();
+  if (!uid || !cid) return say('اكتب الـUID ورقم العيادة', false);
+  if (!clinics.some((c) => c.id === cid) && !confirm('رقم العيادة مش موجود في القايمة. تكمّل؟')) return;
+  try { await setDoc(doc(db, 'staff', uid), { clinicId: cid }); say('اتربط الحساب بالعيادة'); }
+  catch (e) { fail(e); }
+};
+$('sdel').onclick = async () => {
+  const uid = $('suid').value.trim();
+  if (!uid || !confirm('فك ربط الحساب ده؟')) return;
+  try { await deleteDoc(doc(db, 'staff', uid)); say('اتفك الربط'); } catch (e) { fail(e); }
+};
+
+// ---------- المقالات ----------
+const AF = [
+  ['spec', 'التخصص'], ['titleEn', 'العنوان (EN)'], ['titleAr', 'العنوان (AR)'],
+  ['aboutEn', 'نبذة (EN)', 1], ['aboutAr', 'نبذة (AR)', 1],
+  ['symEn', 'الأعراض (EN)، افصل بـ |', 1], ['symAr', 'الأعراض (AR)، افصل بـ |', 1],
+  ['seeEn', 'متى تزور الدكتور (EN)', 1], ['seeAr', 'متى تزور الدكتور (AR)', 1],
+  ['tipsEn', 'نصائح (EN)', 1], ['tipsAr', 'نصائح (AR)', 1],
+];
+const aInputs = {};
+AF.forEach(([k, l, a]) => { aInputs[k] = field($('afields'), 'a_' + k, l, !!a); });
+let articles = []; let editingArticle = null;
+async function loadArticles() {
+  try {
+    const snap = await getDocs(collection(db, 'articles'));
+    articles = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    const body = $('alist'); body.replaceChildren();
+    articles.forEach((a) => {
+      const tr = document.createElement('tr'); tr.className = 'row';
+      [a.id, a.spec, a.titleAr || a.titleEn, a.hidden ? 'مخفي' : 'ظاهر'].forEach((v) => {
+        const td = document.createElement('td'); td.textContent = v ?? ''; tr.append(td);
+      });
+      tr.onclick = () => openArticle(a); body.append(tr);
+    });
+  } catch (e) { fail(e); }
+}
+$('areload').onclick = loadArticles;
+$('anew').onclick = () => openArticle(null);
+$('acancel').onclick = () => { $('aform').hidden = true; };
+function openArticle(a) {
+  editingArticle = a; $('aform').hidden = false;
+  $('atitle').textContent = a ? 'تعديل مقال' : 'مقال جديد';
+  $('aid').value = a ? a.id : ''; $('aid').disabled = !!a; $('adel').hidden = !a;
+  AF.forEach(([k]) => { aInputs[k].value = a ? (a[k] ?? '') : ''; });
+  $('ahid').checked = !!(a && a.hidden);
+  $('aform').scrollIntoView({ behavior: 'smooth' });
+}
+$('asave').onclick = async () => {
+  const id = editingArticle ? editingArticle.id : $('aid').value.trim();
+  if (!id) return say('اكتب رقم المقال (ID)', false);
+  const data = { hidden: $('ahid').checked };
+  AF.forEach(([k]) => { const v = aInputs[k].value.trim(); if (v) data[k] = v; });
+  if (!data.spec || !(data.titleEn || data.titleAr)) return say('التخصص والعنوان مطلوبين', false);
+  try { await setDoc(doc(db, 'articles', id), data, { merge: true }); say('اتحفظ المقال'); $('aform').hidden = true; loadArticles(); }
+  catch (e) { fail(e); }
+};
+$('adel').onclick = async () => {
+  if (!editingArticle || !confirm('مسح المقال؟')) return;
+  try { await deleteDoc(doc(db, 'articles', editingArticle.id)); say('اتمسح'); $('aform').hidden = true; loadArticles(); }
+  catch (e) { fail(e); }
+};
+</script>
+</body>
+</html>
